@@ -2,102 +2,34 @@
 
 No more `localhost`! Get a real web app everyone can access.
 
+**Recommended:** Use **Render** for backend + database (free tier) + **Vercel** for frontend
+
+See [DEPLOY_RENDER.md](DEPLOY_RENDER.md) for the complete, free deployment guide.
+
 ---
 
 ## 📋 What You'll Get
 
 ✅ Frontend: `yourapp.vercel.app` (Vercel)  
-✅ Backend: `yourapp-api.railway.app` (Railway)  
-✅ Database: Included with Railway  
+✅ Backend: `yourapp-api.onrender.com` (Render)  
+✅ Database: PostgreSQL on Render (free tier, 10GB)  
 ✅ Always online  
 ✅ Free tier available  
 
 ---
 
-## 🚀 Step 1: Deploy Backend to Railway (5 min)
+## 🚀 Quick Start: Use Render + Vercel
 
-### 1.1 Create Railway Account
-Go to https://railway.app → Click "Start Free"
+**See [DEPLOY_RENDER.md](DEPLOY_RENDER.md) for complete instructions**
 
-### 1.2 Create New Project
-1. Click "Create New Project"
-2. Select "GitHub" (or skip for now)
-3. Name it: `mahoraga-backend`
+The short version:
+1. Create Render account at https://render.com
+2. Deploy PostgreSQL database (2 min)
+3. Deploy backend service (5 min)
+4. Connect frontend environment variable
+5. Deploy to Vercel (2 min)
 
-### 1.3 Add Services
-
-**Add PostgreSQL:**
-1. Click "Add Service" → Select "PostgreSQL"
-2. Railway creates it automatically
-3. You'll see the connection string
-
-**Deploy Backend:**
-1. Click "Add Service" → GitHub
-2. Or upload code via CLI:
-```bash
-npm install -g @railway/cli
-railway login
-railway init
-railway up
-```
-
-### 1.4 Configure Environment
-In Railway dashboard:
-1. Go to your backend service
-2. Click "Variables"
-3. Add:
-```
-DATABASE_URL=postgresql://...  (Railway auto-fills this)
-SECRET_KEY=your-very-long-random-secret-key-12345
-```
-
-### 1.5 Get Your API URL
-- Railway assigns: `yourproject-api.railway.app`
-- Check "Deployments" to confirm it's running
-- API will be at: `https://yourproject-api.railway.app`
-
-✅ Backend deployed!
-
----
-
-## 🎨 Step 2: Deploy Frontend to Vercel (5 min)
-
-### 2.1 Create Vercel Account
-Go to https://vercel.com → Sign up
-
-### 2.2 Deploy from GitHub
-1. Import your GitHub repo
-2. Select `frontend` folder as root
-3. Add environment variable:
-   - Key: `REACT_APP_API_URL`
-   - Value: `https://yourproject-api.railway.app`
-4. Click "Deploy"
-
-**If no GitHub:**
-```bash
-npm install -g vercel
-cd frontend
-vercel
-# Follow prompts, add the API URL when asked
-```
-
-### 2.3 Wait 2 Minutes
-Vercel builds and deploys automatically.
-
-✅ Frontend deployed! You get a URL like: `yourapp.vercel.app`
-
----
-
-## 🔗 Step 3: Connect Frontend to Backend
-
-In Vercel dashboard:
-1. Go to your project settings
-2. Environment Variables
-3. Add:
-   - `REACT_APP_API_URL=https://yourproject-api.railway.app`
-4. Redeploy
-
-Or via CLI: Just update the `.env.production` variable and redeploy.
+Done! ✅
 
 ---
 

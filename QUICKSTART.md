@@ -1,7 +1,7 @@
 # Quick Start - Get Running in 2 Minutes
 
 ## Option A: Cloud (Recommended) ☁️
-Want a real web app? Deploy to Vercel + Railway:
+Want a real web app? Deploy to Vercel + Render:
 → See **[DEPLOY_CLOUD.md](DEPLOY_CLOUD.md)** (15 minutes, then everyone can access it!)
 
 ---
@@ -65,7 +65,7 @@ docker-compose up -d
 | What | Local | Cloud |
 |------|-------|-------|
 | Dashboard | http://localhost:3000 | yourapp.vercel.app |
-| API | http://localhost:8000 | yourapi.railway.app |
-| Docs | http://localhost:8000/docs | yourapi.railway.app/docs |
+| API | http://localhost:8000 | yourapi.onrender.com |
+| Docs | http://localhost:8000/docs | yourapi.onrender.com/docs |
 
 **Last Updated**: March 2026
