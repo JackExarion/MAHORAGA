@@ -1,0 +1,110 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:14-alpine
+    container_name: mahoraga-postgres
+    environment:
+      POSTGRES_USER: mahoraga_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-mahoraga_password}
+      POSTGRES_DB: mahoraga_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mahoraga_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mahoraga-backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://mahoraga_user:${DB_PASSWORD:-mahoraga_password}@postgres:5432/mahoraga_db
+      SECRET_KEY: ${SECRET_KEY:-your-secret-key-change-in-production}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app/backend
+      - ./backend/uploads:/app/backend/uploads
+    command: uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
+
+  auth-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mahoraga-auth
+    ports:
+      - "8003:8003"
+    environment:
+      DATABASE_URL: postgresql://mahoraga_user:${DB_PASSWORD:-mahoraga_password}@postgres:5432/mahoraga_db
+      SECRET_KEY: ${SECRET_KEY:-your-secret-key-change-in-production}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app/backend
+    command: uvicorn backend.services.auth_service:app --host 0.0.0.0 --port 8003
+
+  optimizer-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mahoraga-optimizer
+    ports:
+      - "8001:8001"
+    environment:
+      DATABASE_URL: postgresql://mahoraga_user:${DB_PASSWORD:-mahoraga_password}@postgres:5432/mahoraga_db
+      SECRET_KEY: ${SECRET_KEY:-your-secret-key-change-in-production}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app/backend
+    command: uvicorn backend.services.optimizer_service:app --host 0.0.0.0 --port 8001
+
+  meta-learning-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mahoraga-meta-learning
+    ports:
+      - "8002:8002"
+    environment:
+      DATABASE_URL: postgresql://mahoraga_user:${DB_PASSWORD:-mahoraga_password}@postgres:5432/mahoraga_db
+      SECRET_KEY: ${SECRET_KEY:-your-secret-key-change-in-production}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app/backend
+    command: uvicorn backend.services.meta_learning_service:app --host 0.0.0.0 --port 8002
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: mahoraga-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      REACT_APP_API_URL: http://backend:8000
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+volumes:
+  postgres_data:
+
+networks:
+  default:
+    name: mahoraga-network
